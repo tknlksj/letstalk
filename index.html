@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Speaking Test (Kid Version)</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; /* Font vui nhộn */
+            background-color: #E0F7FA;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,188,212,0.3);
+            text-align: center;
+            border: 5px solid #4DD0E1;
+        }
+
+        h2, h3 { color: #0097A7; margin-top: 0;}
+
+        /* --- SETUP PANEL --- */
+        #setup-panel {
+            border: 2px dashed #B2EBF2;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: #F0F4C3;
+        }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { font-weight: bold; color: #558B2F; display: block; margin-bottom: 5px; }
+        input[type="text"] { width: 95%; padding: 12px; border: 2px solid #C5E1A5; border-radius: 10px; font-size: 16px; outline: none;}
+        input[type="text"]:focus { border-color: #7CB342; }
+
+        .btn { border: none; padding: 10px 15px; border-radius: 10px; font-size: 14px; cursor: pointer; font-weight: bold; margin: 5px; transition: 0.2s; }
+        .btn-add { background-color: #8BC34A; color: white; width: 100%; font-size: 16px; padding: 12px; box-shadow: 0 4px 0 #689F38;}
+        .btn-add:active { transform: translateY(4px); box-shadow: none; }
+
+        .btn-start { background-color: #FFCA28; color: #5D4037; width: 100%; font-size: 22px; margin-top: 20px; padding: 15px; box-shadow: 0 6px 0 #FFA000; border-radius: 50px;}
+        .btn-start:hover { transform: translateY(-2px); }
+        .btn-start:active { transform: translateY(4px); box-shadow: none; }
+        .btn-start:disabled { background-color: #ECEFF1; color: #B0BEC5; box-shadow: none; cursor: not-allowed; transform: none;}
+        
+        /* STORAGE SECTION */
+        .storage-area { margin-top: 20px; border-top: 2px solid #E6EE9C; padding-top: 10px; }
+        .slot-row { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #DCEDC8; margin-bottom: 8px; padding: 10px; border-radius: 10px; }
+        .slot-info { font-size: 14px; color: #555; text-align: left; flex-grow: 1; }
+        .btn-save { background-color: #29B6F6; color: white; }
+        .btn-load { background-color: #FFA726; color: white; }
+        .btn-del { background-color: #EF5350; color: white; }
+
+        /* LIST ITEMS */
+        #added-list { margin-top: 20px; text-align: left; max-height: 150px; overflow-y: auto; background: #fff; padding: 5px; border-radius: 10px; border: 1px solid #E0E0E0;}
+        .list-item { background: #FAFAFA; padding: 10px; margin-bottom: 5px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+        .list-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 5px; margin-right: 10px; border: 1px solid #ccc;}
+
+        /* --- TEST PANEL (STUDENT) --- */
+        #test-panel { display: none; }
+
+        #display-image {
+            width: 100%;
+            height: 280px;
+            object-fit: contain;
+            border-radius: 20px;
+            border: 4px solid #81D4FA;
+            margin-bottom: 20px;
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        #mic-btn {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background-color: #00BCD4;
+            border: 4px solid white;
+            color: white;
+            font-size: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #0097A7, 0 15px 20px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            transition: all 0.1s;
+        }
+        #mic-btn:active { transform: translateY(8px); box-shadow: 0 0 0 #0097A7; }
+        #mic-btn.listening { animation: pulse 1s infinite; background-color: #FF7043; box-shadow: 0 8px 0 #D84315;}
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .stars { font-size: 50px; color: #FFEB3B; height: 60px; text-shadow: 2px 2px 0 #FBC02d; margin-top: 5px;}
+        .feedback { font-size: 22px; color: #546E7A; margin-bottom: 15px; font-weight: bold; min-height: 30px;}
+
+        #next-btn {
+            background-color: #66BB6A;
+            color: white;
+            display: none;
+            width: auto;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-size: 20px;
+            box-shadow: 0 5px 0 #388E3C;
+            animation: bounce 1s infinite;
+            border: none; cursor: pointer;
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* Helper buttons */
+        .helper-btn { background: none; border: 1px solid #CFD8DC; padding: 5px 15px; border-radius: 15px; color: #90A4AE; cursor: pointer; font-size: 14px;}
+        .helper-btn:hover { background: #ECEFF1; color: #607D8B; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="setup-panel">
+        <h3>🛠️ Teacher's Setup</h3>
+        
+        <div class="input-group">
+            <label>1. Enter Word (English):</label>
+            <input type="text" id="input-word" placeholder="e.g., Driving">
+        </div>
+
+        <div class="input-group">
+            <label>2. Choose Image:</label>
+            <input type="file" id="input-img" accept="image/*">
+        </div>
+
+        <button class="btn btn-add" onclick="addItem()">➕ Add to List</button>
+
+        <div id="added-list">
+            <p style="color:#999; text-align:center; font-style:italic">List is empty</p>
+        </div>
+
+        <div class="storage-area">
+            <h4 style="color:#7CB342; margin:5px 0 10px 0;">💾 Save / Load Lessons</h4>
+            <div class="slot-row">
+                <div class="slot-info" id="info-1">Slot 1: Empty</div>
+                <div><button class="btn btn-save" onclick="saveSlot(1)">Save</button><button class="btn btn-load" onclick="loadSlot(1)">Load</button><button class="btn btn-del" onclick="deleteSlot(1)">X</button></div>
+            </div>
+            <div class="slot-row">
+                <div class="slot-info" id="info-2">Slot 2: Empty</div>
+                <div><button class="btn btn-save" onclick="saveSlot(2)">Save</button><button class="btn btn-load" onclick="loadSlot(2)">Load</button><button class="btn btn-del" onclick="deleteSlot(2)">X</button></div>
+            </div>
+            <div class="slot-row">
+                <div class="slot-info" id="info-3">Slot 3: Empty</div>
+                <div><button class="btn btn-save" onclick="saveSlot(3)">Save</button><button class="btn btn-load" onclick="loadSlot(3)">Load</button><button class="btn btn-del" onclick="deleteSlot(3)">X</button></div>
+            </div>
+        </div>
+
+        <button class="btn btn-start" id="start-btn" onclick="startQuiz()" disabled>🚀 START TEST</button>
+    </div>
+
+    <div id="test-panel">
+        <div id="progress-bar" style="color:#90A4AE; margin-bottom:10px; font-weight:bold;">Question 1 / 5</div>
+        
+        <img id="display-image" src="" alt="Image">
+        
+        <div>
+            <button id="mic-btn" onclick="toggleListening()">🎙️</button>
+        </div>
+        
+        <div class="stars" id="star-area"></div>
+        <div class="feedback" id="feedback-text">Tap mic to speak</div>
+
+        <button id="next-btn" onclick="nextQuestion()">NEXT ➡️</button>
+        
+        <div style="margin-top:30px">
+            <button class="helper-btn" onclick="skipQuestion()">Skip</button>
+            <button class="helper-btn" onclick="exitTest()" style="margin-left: 10px;">Exit</button>
+        </div>
+    </div>
+
+    <div id="end-panel" style="display:none">
+        <h1 style="color:#FFA000; font-size: 40px;">🎉 AMAZING! 🎉</h1>
+        <p style="font-size: 20px; color: #555;">You did a great job!</p>
+        <button class="btn btn-start" onclick="exitTest()">Back to Menu</button>
+    </div>
+
+</div>
+
+<script>
+    let quizList = [];
+    let currentQuizIndex = 0;
+    let recognition;
+    let isListening = false;
+    let audioContext = null;
+
+    window.onload = function() { updateSlotInfo(); };
+
+    // --- SOUND EFFECT (GENERATED BY CODE - NO DOWNLOAD NEEDED) ---
+    function playDingSound() {
+        if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        // Sound settings for a pleasant "Ding"
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime); // High pitch start
+        oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1); // Go higher quickly
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 1.5); // Fade out
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 1.5);
+    }
+
+    // --- LIST & STORAGE LOGIC ---
+    function addItem() {
+        const wordInput = document.getElementById('input-word');
+        const fileInput = document.getElementById('input-img');
+        const word = wordInput.value.trim();
+        
+        if (!word) { alert("Please enter a word!"); return; }
+
+        if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                saveToQueue(word, e.target.result);
+                wordInput.value = ""; fileInput.value = ""; wordInput.focus();
+            }
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            saveToQueue(word, "https://via.placeholder.com/300?text=" + word);
+            wordInput.value = "";
+        }
+    }
+
+    function saveToQueue(word, imgSrc) {
+        quizList.push({ word: word, img: imgSrc });
+        renderList(); updateStartButton();
+    }
+
+    function renderList() {
+        const listDiv = document.getElementById('added-list');
+        if (quizList.length === 0) { listDiv.innerHTML = '<p style="color:#999; text-align:center;">List is empty</p>'; return; }
+        let html = '';
+        quizList.forEach((item, index) => {
+            html += `<div class="list-item"><div style="display:flex; align-items:center;"><img src="${item.img}"><strong>${index + 1}. ${item.word}</strong></div><span style="color:red; cursor:pointer; font-weight:bold" onclick="removeItem(${index})">✕</span></div>`;
+        });
+        listDiv.innerHTML = html;
+    }
+
+    function removeItem(index) { quizList.splice(index, 1); renderList(); updateStartButton(); }
+    
+    function updateStartButton() {
+        const btn = document.getElementById('start-btn');
+        if (quizList.length > 0) { btn.disabled = false; btn.innerText = `🚀 START TEST (${quizList.length} words)`; } 
+        else { btn.disabled = true; btn.innerText = "🚀 START TEST"; }
+    }
+
+    function saveSlot(id) {
+        if (quizList.length === 0) { alert("List is empty!"); return; }
+        try { localStorage.setItem('speakTest_slot_' + id, JSON.stringify(quizList)); alert("Saved to Slot " + id); updateSlotInfo(); } 
+        catch (e) { alert("Image is too big for storage. Try a smaller image."); }
+    }
+
+    function loadSlot(id) {
+        const data = localStorage.getItem('speakTest_slot_' + id);
+        if (!data) { alert("Slot " + id + " is empty!"); return; }
+        quizList = JSON.parse(data); renderList(); updateStartButton(); alert("Loaded successfully!");
+    }
+
+    function deleteSlot(id) {
+        if(confirm("Delete Slot " + id + "?")) { localStorage.removeItem('speakTest_slot_' + id); updateSlotInfo(); }
+    }
+
+    function updateSlotInfo() {
+        for(let i=1; i<=3; i++) {
+            const data = localStorage.getItem('speakTest_slot_' + i);
+            const el = document.getElementById('info-' + i);
+            el.innerText = data ? `Slot ${i}: ${JSON.parse(data).length} Words` : `Slot ${i}: Empty`;
+            el.style.fontWeight = data ? "bold" : "normal";
+            el.style.color = data ? "#558B2F" : "#999";
+        }
+    }
+
+    // --- TEST & SPEECH LOGIC ---
+
+    function startQuiz() {
+        document.getElementById('setup-panel').style.display = 'none';
+        document.getElementById('test-panel').style.display = 'block';
+        document.getElementById('end-panel').style.display = 'none';
+        currentQuizIndex = 0; loadQuestion(); setupSpeech();
+    }
+
+    function exitTest() {
+        document.getElementById('setup-panel').style.display = 'block';
+        document.getElementById('test-panel').style.display = 'none';
+        document.getElementById('end-panel').style.display = 'none';
+        if(recognition) recognition.stop();
+    }
+
+    function loadQuestion() {
+        const item = quizList[currentQuizIndex];
+        document.getElementById('display-image').src = item.img;
+        document.getElementById('progress-bar').innerText = `Question ${currentQuizIndex + 1} / ${quizList.length}`;
+        document.getElementById('star-area').innerHTML = "";
+        document.getElementById('feedback-text').innerText = "Tap mic to speak";
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('mic-btn').style.display = 'inline-block';
+        document.getElementById('feedback-text').style.color = "#546E7A";
+    }
+
+    function setupSpeech() {
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false; recognition.lang = 'en-US'; recognition.interimResults = false;
+            recognition.onstart = function() { isListening = true; document.getElementById('mic-btn').classList.add('listening'); document.getElementById('feedback-text').innerText = "Listening..."; };
+            recognition.onend = function() { isListening = false; document.getElementById('mic-btn').classList.remove('listening'); };
+            recognition.onresult = function(event) { checkAnswer(event.results[0][0].transcript.toLowerCase().trim()); };
+            recognition.onerror = function() { document.getElementById('feedback-text').innerText = "Try again!"; };
+        } else { alert("Please use Google Chrome."); }
+    }
+
+    function toggleListening() { if (isListening) recognition.stop(); else recognition.start(); }
+
+    function checkAnswer(spoken) {
+        const target = quizList[currentQuizIndex].word.toLowerCase();
+        const feedback = document.getElementById('feedback-text');
+        
+        if (spoken.includes(target)) {
+            // --- CORRECT ---
+            document.getElementById('star-area').innerHTML = "⭐⭐⭐⭐⭐";
+            feedback.innerHTML = `<span style="color:#43A047">Correct! (${spoken})</span>`;
+            
+            // 1. Play Sound
+            playDingSound();
+
+            // 2. Speak Praise (Kid Voice)
+            setTimeout(() => {
+                speakKidVoice("Good job! You are amazing!");
+            }, 500);
+
+            document.getElementById('mic-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'inline-block';
+        } else {
+            // --- WRONG ---
+            document.getElementById('star-area').innerHTML = "⭐";
+            feedback.innerHTML = `<span style="color:#E53935">Not quite... (${spoken})</span>`;
+            speakKidVoice("Try again");
+        }
+    }
+
+    function speakKidVoice(text) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.pitch = 1.6; // High pitch for kid-friendly voice
+        u.rate = 1.1;  // Slightly faster
+        window.speechSynthesis.speak(u);
+    }
+
+    function nextQuestion() {
+        currentQuizIndex++;
+        if (currentQuizIndex >= quizList.length) {
+            document.getElementById('test-panel').style.display = 'none';
+            document.getElementById('end-panel').style.display = 'block';
+            playDingSound();
+            speakKidVoice("Congratulations! You finished the test.");
+        } else {
+            loadQuestion();
+        }
+    }
+    
+    function skipQuestion() { nextQuestion(); }
+
+</script>
+
+</body>
+</html>
